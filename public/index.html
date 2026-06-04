@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Escola Estelhar - Sistema de Gestão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+  
+  <style>
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* RESET & BASE */
+    /* ═══════════════════════════════════════════════════════════════ */
+    *, *::before, *::after { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    html { 
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* DESIGN TOKENS */
+    /* ═══════════════════════════════════════════════════════════════ */
+    :root {
+      /* Cores primárias */
+      --primary: #1e40af;
+      --primary-light: #3b82f6;
+      --primary-dark: #1e3a8a;
+      
+      /* Cores de turno */
+      --morning: #f59e0b;    /* Matutino */
+      --afternoon: #3b82f6;  /* Vespertino */
+      --night: #8b5cf6;      /* Noturno */
+      
+      /* Cores neutras */
+      --bg: #f8fafc;
+      --bg-secondary: #f1f5f9;
+      --white: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #94a3b8;
+      --border: #e2e8f0;
+      --border-light: #f1f5f9;
+      
+      /* Cards e overlays */
+      --card-bg: #ffffff;
+      --card-hover: #f8fafc;
+      --overlay: rgba(15, 23, 42, 0.5);
+      
+      /* Shadows */
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 15px rgba(15, 23, 42, 0.1), 0 4px 6px rgba(15, 23, 42, 0.05);
+      --shadow-xl: 0 20px 25px rgba(15, 23, 42, 0.1), 0 10px 10px rgba(15, 23, 42, 0.05);
+      
+      /* Spacing */
+      --radius: 12px;
+      --radius-sm: 8px;
+      
+      /* Status colors */
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* HEADER */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-flag {
+      display: flex;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .flag-segment {
+      flex: 1;
+      transition: flex 0.3s ease;
+    }
+
+    .flag-green { background: linear-gradient(90deg, #10b981, #34d399); }
+    .flag-yellow { background: linear-gradient(90deg, #fbbf24, #fcd34d); width: 35%; }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .brand-icon:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    .brand-content h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+
+    .brand-content p {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .stat-pill:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #fbbf24;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* MAIN LAYOUT */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* RESUMO/STATS CARDS */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .resumo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .rcard {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rcard::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    }
+
+    .rcard:hover {
+      border-color: var(--primary-light);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+
+    .rcard-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    }
+
+    .rcard-icon.morning {
+      background: linear-gradient(135deg, #fed7aa, #fecaca);
+    }
+
+    .rcard-icon.afternoon {
+      background: linear-gradient(135deg, #bfdbfe, #93c5fd);
+    }
+
+    .rcard-icon.night {
+      background: linear-gradient(135deg, #ddd6fe, #c4b5fd);
+    }
+
+    .rcard-content {
+      flex: 1;
+    }
+
+    .rcard-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .rcard-label {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-top: 4px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* FORM CARD */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .form-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .form-header {
+      padding: 20px 24px;
+      border-bottom: 1.5px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(59, 130, 246, 0.02));
+    }
+
+    .form-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .form-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .form-body {
+      padding: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    input, select {
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      outline: none;
+      width: 100%;
+      transition: all 0.25s ease;
+    }
+
+    input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 24px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .form-error {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #dc2626;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* FILTERS */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .filters-section {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .filters-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ftag {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      padding: 7px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ftag::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.3);
+      transition: left 0.3s ease;
+    }
+
+    .ftag:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ftag.on {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border-color: var(--primary);
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .ftag[data-turno="Matutino"].on {
+      background: linear-gradient(135deg, var(--morning), #fb923c);
+      border-color: var(--morning);
+    }
+
+    .ftag[data-turno="Vespertino"].on {
+      background: linear-gradient(135deg, var(--afternoon), #60a5fa);
+      border-color: var(--afternoon);
+    }
+
+    .ftag[data-turno="Noturno"].on {
+      background: linear-gradient(135deg, var(--night), #a78bfa);
+      border-color: var(--night);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* SALAS/CLASSROOM CARDS */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .salas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sala-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sala-card:hover {
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-6px);
+      border-color: var(--primary-light);
+    }
+
+    .sala-card.hidden-col {
+      display: none;
+    }
+
+    .sala-bar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sala-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    .sala-card.sb .sala-bar {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .sala-card.sc .sala-bar {
+      background: linear-gradient(90deg, var(--morning), #fbbf24);
+    }
+
+    .sala-head {
+      padding: 16px 20px;
+      border-bottom: 1.5px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sala-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: #1e40af;
+    }
+
+    .sb .sala-badge {
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      color: #166534;
+    }
+
+    .sc .sala-badge {
+      background: linear-gradient(135deg, #fed7aa, #fecaca);
+      color: #b45309;
+    }
+
+    .sala-info h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sala-count {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* STUDENT LIST */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .list {
+      list-style: none;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 400px;
+    }
+
+    .list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .list::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+      border-radius: 10px;
+    }
+
+    .list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 10px;
+      transition: background 0.3s;
+    }
+
+    .list::-webkit-scrollbar-thumb:hover {
+      background: var(--text-tertiary);
+    }
+
+    .empty {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+      padding: 24px 16px;
+      display: none;
+      font-style: italic;
+    }
+
+    .student {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      transition: all 0.25s ease;
+      animation: popIn 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .student::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--morning), #fbbf24);
+    }
+
+    .student.afternoon::before {
+      background: linear-gradient(180deg, var(--afternoon), #60a5fa);
+    }
+
+    .student.night::before {
+      background: linear-gradient(180deg, var(--night), #a78bfa);
+    }
+
+    .student:hover {
+      border-color: var(--primary-light);
+      box-shadow: var(--shadow-md);
+      transform: translateX(4px);
+    }
+
+    .student-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-tertiary);
+      font-weight: 700;
+      min-width: 20px;
+    }
+
+    .student-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: #1e40af;
+      border: 1.5px solid var(--border);
+    }
+
+    .student.afternoon .student-avatar {
+      background: linear-gradient(135deg, #bfdbfe, #93c5fd);
+      color: #1e3a8a;
+    }
+
+    .student.night .student-avatar {
+      background: linear-gradient(135deg, #ddd6fe, #c4b5fd);
+      color: #5b21b6;
+    }
+
+    .student-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .student-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    .student-meta {
+      font-size: 0.7rem;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .turno-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      background: rgba(245, 158, 11, 0.15);
+      color: #92400e;
+    }
+
+    .student.afternoon .turno-badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: #1e3a8a;
+    }
+
+    .student.night .turno-badge {
+      background: rgba(139, 92, 246, 0.15);
+      color: #4c1d95;
+    }
+
+    .student-time {
+      font-size: 0.65rem;
+      color: var(--text-tertiary);
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      border-radius: 6px;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .student:hover .btn-delete {
+      opacity: 1;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.25);
+      transform: scale(1.1);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* TOAST NOTIFICATIONS */
+    /* ═══════════════════════════════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: linear-gradient(135deg, var(--text-primary), #1e293b);
+      color: white;
+      border-radius: var(--radius-sm);
+      padding: 14px 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-xl);
+      z-index: 999;
+      max-width: 90vw;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    #toast.hide {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      pointer-events: none;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* FOOTER */
+    /* ═══════════════════════════════════════════════════════════════ */
+    footer {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 20px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    footer strong {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 700;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* RESPONSIVE */
+    /* ═══════════════════════════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .salas {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .btn-submit {
+        grid-column: 1 / -1;
+      }
+
+      .resumo {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-inner {
+        padding: 16px 16px;
+      }
+
+      .brand-content h1 {
+        font-size: 1.1rem;
+      }
+
+      .header-stats {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .main {
+        padding: 20px 16px;
+        gap: 20px;
+      }
+
+      .section-title {
+        font-size: 1.3rem;
+      }
+
+      .salas {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .resumo {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .rcard {
+        padding: 16px;
+      }
+
+      .rcard-number {
+        font-size: 1.4rem;
+      }
+
+      .form-body {
+        padding: 16px;
+      }
+
+      .filters-section {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-icon {
+        display: none;
+      }
+
+      .header-stats {
+        display: none;
+      }
+
+      .resumo {
+        grid-template-columns: 1fr;
+      }
+
+      .rcard {
+        padding: 12px;
+      }
+
+      .rcard-number {
+        font-size: 1.2rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      input, select {
+        font-size: 16px;
+      }
+
+      .ftag {
+        font-size: 0.75rem;
+        padding: 6px 12px;
+      }
+
+      .section-title {
+        font-size: 1.1rem;
+      }
+
+      #toast {
+        left: 12px;
+        right: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- HEADER -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-flag">
+    <div class="flag-segment flag-green"></div>
+    <div class="flag-segment flag-yellow"></div>
+  </div>
+  
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">⭐</div>
+      <div class="brand-content">
+        <h1>Escola Estelhar</h1>
+        <p>Sistema de Gestão Escolar</p>
+      </div>
+    </div>
+
+    <div class="header-stats">
+      <div class="stat-pill">
+        <span>👥 Total:</span>
+        <span class="stat-value" id="h-total">0</span>
+      </div>
+      <div class="stat-pill">
+        <span>🌅 Matutino:</span>
+        <span class="stat-value" id="h-mat">0</span>
+      </div>
+      <div class="stat-pill">
+        <span>☀️ Vespertino:</span>
+        <span class="stat-value" id="h-ves">0</span>
+      </div>
+      <div class="stat-pill">
+        <span>🌙 Noturno:</span>
+        <span class="stat-value" id="h-not">0</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- MAIN CONTENT -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- RESUMO RÁPIDO -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">📊 Resumo Rápido</h2>
+      <p class="section-subtitle">Visão geral do sistema</p>
+    </div>
+
+    <div class="resumo">
+      <div class="rcard">
+        <div class="rcard-icon">👥</div>
+        <div class="rcard-content">
+          <div class="rcard-number" id="r-total">0</div>
+          <div class="rcard-label">Total de Alunos</div>
+        </div>
+      </div>
+
+      <div class="rcard">
+        <div class="rcard-icon morning">🏫</div>
+        <div class="rcard-content">
+          <div class="rcard-number" id="r-a">0</div>
+          <div class="rcard-label">Sala A</div>
+        </div>
+      </div>
+
+      <div class="rcard">
+        <div class="rcard-icon afternoon">📚</div>
+        <div class="rcard-content">
+          <div class="rcard-number" id="r-b">0</div>
+          <div class="rcard-label">Sala B</div>
+        </div>
+      </div>
+
+      <div class="rcard">
+        <div class="rcard-icon night">🎓</div>
+        <div class="rcard-content">
+          <div class="rcard-number" id="r-c">0</div>
+          <div class="rcard-label">Sala C</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULÁRIO DE ADIÇÃO -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">➕ Adicionar Aluno</h2>
+      <p class="section-subtitle">Cadastre novos alunos no sistema</p>
+    </div>
+
+    <div class="form-card">
+      <div class="form-header">
+        <div class="form-icon">✏️</div>
+        <h3 class="form-title">Novo Cadastro</h3>
+      </div>
+      
+      <div class="form-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="inp-nome">Nome do Aluno</label>
+            <input 
+              type="text" 
+              id="inp-nome" 
+              placeholder="Digite o nome completo"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-sala">Turma</label>
+            <select id="inp-sala">
+              <option value="">Selecione...</option>
+              <option value="A">Sala A</option>
+              <option value="B">Sala B</option>
+              <option value="C">Sala C</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-turno">Turno</label>
+            <select id="inp-turno">
+              <option value="">Selecione...</option>
+              <option value="Matutino">Matutino</option>
+              <option value="Vespertino">Vespertino</option>
+              <option value="Noturno">Noturno</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-hora">Horário (Opcional)</label>
+            <input 
+              type="time" 
+              id="inp-hora"
+            />
+          </div>
+
+          <button class="btn-submit" id="btn-add">
+            <span>➕</span>
+            <span>Adicionar</span>
+          </button>
+        </div>
+
+        <div class="form-error" id="err"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTROS -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">🔍 Filtros</h2>
+      <p class="section-subtitle">Customize a visualização dos alunos</p>
+    </div>
+
+    <div class="filters-section">
+      <div class="filters-wrap">
+        <div class="filter-group">
+          <label class="filter-label">Por Turno</label>
+          <div class="filter-row">
+            <button class="ftag on" data-turno="todos">
+              👁️ Ver Todos
+            </button>
+            <button class="ftag" data-turno="Matutino">
+              🌅 Matutino
+            </button>
+            <button class="ftag" data-turno="Vespertino">
+              ☀️ Vespertino
+            </button>
+            <button class="ftag" data-turno="Noturno">
+              🌙 Noturno
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Por Sala</label>
+          <div class="filter-row">
+            <button class="ftag on" data-sala="todas">
+              👁️ Ver Todas
+            </button>
+            <button class="ftag" data-sala="A">
+              🏫 Sala A
+            </button>
+            <button class="ftag" data-sala="B">
+              📚 Sala B
+            </button>
+            <button class="ftag" data-sala="C">
+              🎓 Sala C
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALAS -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">📋 Alunos por Turma</h2>
+      <p class="section-subtitle">Gestão completa de alunos</p>
+    </div>
+
+    <div class="salas">
+      <!-- SALA A -->
+      <div class="sala-card sa" id="col-A">
+        <div class="sala-bar"></div>
+        <div class="sala-head">
+          <div class="sala-badge">A</div>
+          <div class="sala-info">
+            <h3>Sala A</h3>
+            <div class="sala-count" id="cnt-A">0 alunos</div>
+          </div>
+        </div>
+        <ul class="list" id="list-A"></ul>
+        <p class="empty" id="empty-A">Nenhum aluno cadastrado</p>
+      </div>
+
+      <!-- SALA B -->
+      <div class="sala-card sb" id="col-B">
+        <div class="sala-bar"></div>
+        <div class="sala-head">
+          <div class="sala-badge">B</div>
+          <div class="sala-info">
+            <h3>Sala B</h3>
+            <div class="sala-count" id="cnt-B">0 alunos</div>
+          </div>
+        </div>
+        <ul class="list" id="list-B"></ul>
+        <p class="empty" id="empty-B">Nenhum aluno cadastrado</p>
+      </div>
+
+      <!-- SALA C -->
+      <div class="sala-card sc" id="col-C">
+        <div class="sala-bar"></div>
+        <div class="sala-head">
+          <div class="sala-badge">C</div>
+          <div class="sala-info">
+            <h3>Sala C</h3>
+            <div class="sala-count" id="cnt-C">0 alunos</div>
+          </div>
+        </div>
+        <ul class="list" id="list-C"></ul>
+        <p class="empty" id="empty-C">Nenhum aluno cadastrado</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Escola Estelhar ⭐</strong> — Sistema de Gestão Escolar | Desenvolvido com 💙
+</footer>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="hide"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<script>
+  /* ════════════════════════════════════════════════════════════════
+     Escola Estelhar — Frontend conectado à API REST
+     Todas as operações agora persistem no PostgreSQL via /api/alunos
+  ════════════════════════════════════════════════════════════════ */
+
+  const API = "/api/alunos";
+
+  /* ── Estado Global ── */
+  // db continua como cache local para filtros imediatos (sem re-fetch)
+  const db = { A: [], B: [], C: [] };
+  let fTurno = "todos", fSala = "todas";
+
+  /* ── Elementos DOM ── */
+  const $ = id => document.getElementById(id);
+  const inputs = {
+    nome:  $("inp-nome"),
+    sala:  $("inp-sala"),
+    turno: $("inp-turno"),
+    hora:  $("inp-hora"),
+    erro:  $("err")
+  };
+
+  /* ════════════════════════════════════════════════════════════════
+     INICIALIZAÇÃO — carrega dados do banco ao abrir a página
+  ════════════════════════════════════════════════════════════════ */
+  async function inicializar() {
+    try {
+      // Busca todos agrupados por sala: { A:[...], B:[...], C:[...] }
+      const res  = await fetch(`${API}/agrupado`);
+      const json = await res.json();
+
+      if (!json.sucesso) throw new Error(json.mensagem);
+
+      // Limpa listas visuais e cache local
+      ["A", "B", "C"].forEach(s => {
+        db[s] = [];
+        $(`list-${s}`).innerHTML = "";
+        $(`empty-${s}`).style.display = "";
+        $(`empty-${s}`).textContent   = "Nenhum aluno cadastrado";
+      });
+
+      // Renderiza cada aluno vindo do banco
+      ["A", "B", "C"].forEach(sala => {
+        (json.data[sala] || []).forEach(aluno => {
+          db[sala].push({ n: aluno.nome, t: aluno.turno, h: aluno.hora_fmt || "" });
+          renderizarAluno(aluno.nome, aluno.turno, aluno.hora_fmt || "", sala, aluno.id, aluno.posicao);
+        });
+      });
+
+      atualizarContadores();
+      aplicarFiltros();
+    } catch (err) {
+      console.error("Erro ao carregar dados:", err);
+      exibirNotificacao("❌ Não foi possível carregar os dados do servidor.");
+    }
+  }
+
+  /* ── Event Listeners ── */
+  $("btn-add").addEventListener("click", adicionarAluno);
+  inputs.nome.addEventListener("keydown", e => {
+    if (e.key === "Enter") adicionarAluno();
+  });
+
+  /* ════════════════════════════════════════════════════════════════
+     CREATE — POST /api/alunos
+  ════════════════════════════════════════════════════════════════ */
+  async function adicionarAluno() {
+    const n = inputs.nome.value.trim();
+    const s = inputs.sala.value;
+    const t = inputs.turno.value;
+    const h = inputs.hora.value;
+
+    // Validações no frontend (espelho das regras da API)
+    if (!n) return mostrarErro("⚠️ Informe o nome do aluno.");
+    if (n.length < 2) return mostrarErro("⚠️ Nome muito curto.");
+    if (!s) return mostrarErro("⚠️ Selecione a turma.");
+    if (!t) return mostrarErro("⚠️ Selecione o turno.");
+
+    limparErro();
+
+    try {
+      const res = await fetch(API, {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ nome: n, sala: s, turno: t, hora_entrada: h || null })
+      });
+
+      const json = await res.json();
+
+      if (!res.ok) {
+        // Mensagem de erro vinda da API (ex: duplicata)
+        return mostrarErro(json.mensagem || "⚠️ Erro ao cadastrar aluno.");
+      }
+
+      const aluno = json.data;
+
+      // Atualiza cache local e renderiza
+      db[s].push({ n: aluno.nome, t: aluno.turno, h: aluno.hora_fmt || "" });
+      renderizarAluno(aluno.nome, aluno.turno, aluno.hora_fmt || "", s, aluno.id, aluno.posicao);
+      atualizarContadores();
+      aplicarFiltros();
+
+      // Limpa formulário
+      inputs.nome.value  = "";
+      inputs.sala.value  = "";
+      inputs.turno.value = "";
+      inputs.hora.value  = "";
+      inputs.nome.focus();
+
+      exibirNotificacao(`✅ ${aluno.nome} adicionado à Sala ${s}`);
+    } catch (err) {
+      console.error(err);
+      mostrarErro("⚠️ Erro de conexão com o servidor.");
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     READ — Renderiza um aluno na lista visual
+     Recebe o id do banco para vincular ao botão de remoção
+  ════════════════════════════════════════════════════════════════ */
+  function renderizarAluno(n, t, h, s, id, posicao) {
+    const list  = $(`list-${s}`);
+    const empty = $(`empty-${s}`);
+    const num   = posicao || db[s].length;
+    const av    = n.split(" ").slice(0, 2).map(p => p[0]).join("").toUpperCase();
+
+    const turnoClass = { Matutino: "morning", Vespertino: "afternoon", Noturno: "night" }[t];
+    const emoji      = { Matutino: "🌅",      Vespertino: "☀️",        Noturno: "🌙"   }[t];
+
+    const li = document.createElement("li");
+    li.className      = `student ${turnoClass}`;
+    li.dataset.turno  = t;
+    li.dataset.nome   = n.toLowerCase();
+    li.dataset.id     = id; // ID do banco de dados
+
+    li.innerHTML = `
+      <span class="student-number">${String(num).padStart(2, "0")}</span>
+      <span class="student-avatar">${escapar(av)}</span>
+      <div class="student-info">
+        <div class="student-name">${escapar(n)}</div>
+        <div class="student-meta">
+          <span class="turno-badge">${emoji} ${t}</span>
+          ${h ? `<span class="student-time">⏰ ${h}</span>` : ""}
+        </div>
+      </div>
+      <button class="btn-delete" aria-label="Remover aluno">✕</button>
+    `;
+
+    li.querySelector(".btn-delete").addEventListener("click", () => removerAluno(id, n, s, li));
+    list.appendChild(li);
+    empty.style.display = "none";
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     DELETE — DELETE /api/alunos/:id
+  ════════════════════════════════════════════════════════════════ */
+  async function removerAluno(id, n, s, li) {
+    // Animação de saída imediata para boa UX
+    li.style.transition = "opacity 0.2s, transform 0.2s";
+    li.style.opacity    = "0";
+    li.style.transform  = "scale(0.95) translateX(-20px)";
+
+    try {
+      const res  = await fetch(`${API}/${id}`, { method: "DELETE" });
+      const json = await res.json();
+
+      if (!res.ok) {
+        // Desfaz animação se falhar
+        li.style.opacity   = "1";
+        li.style.transform = "";
+        return exibirNotificacao(`❌ ${json.mensagem || "Erro ao remover."}`);
+      }
+
+      setTimeout(() => {
+        li.remove();
+
+        // Atualiza cache local
+        db[s] = db[s].filter(a => a.n.toLowerCase() !== n.toLowerCase());
+
+        // Renumera visualmente
+        renumerar(s);
+        atualizarContadores();
+        aplicarFiltros();
+
+        if (!$(`list-${s}`).children.length) {
+          $(`empty-${s}`).style.display    = "";
+          $(`empty-${s}`).textContent      = "Nenhum aluno cadastrado";
+        }
+      }, 200);
+
+      exibirNotificacao(`🗑️ ${n} removido`);
+    } catch (err) {
+      console.error(err);
+      li.style.opacity   = "1";
+      li.style.transform = "";
+      exibirNotificacao("❌ Erro de conexão ao remover.");
+    }
+  }
+
+  /* ── Função: Renumerar ── */
+  function renumerar(s) {
+    $(`list-${s}`).querySelectorAll(".student-number").forEach((el, i) => {
+      el.textContent = String(i + 1).padStart(2, "0");
+    });
+  }
+
+  /* ── Função: Atualizar Contadores ── */
+  function atualizarContadores() {
+    const total = db.A.length + db.B.length + db.C.length;
+    $("r-total").textContent = total;
+    $("h-total").textContent = total;
+
+    ["A", "B", "C"].forEach(s => {
+      const q = db[s].length;
+      $(`r-${s.toLowerCase()}`).textContent = q;
+      $(`cnt-${s}`).textContent = `${q} aluno${q !== 1 ? "s" : ""}`;
+    });
+
+    const mat = [...document.querySelectorAll(".student.morning")].length;
+    const ves = [...document.querySelectorAll(".student.afternoon")].length;
+    const not = [...document.querySelectorAll(".student.night")].length;
+
+    $("h-mat").textContent = mat;
+    $("h-ves").textContent = ves;
+    $("h-not").textContent = not;
+  }
+
+  /* ── Filtros: Turno ── */
+  document.querySelectorAll(".ftag[data-turno]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".ftag[data-turno]").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      fTurno = btn.dataset.turno;
+      aplicarFiltros();
+    });
+  });
+
+  /* ── Filtros: Sala ── */
+  document.querySelectorAll(".ftag[data-sala]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".ftag[data-sala]").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      fSala = btn.dataset.sala;
+      aplicarFiltros();
+    });
+  });
+
+  /* ── Função: Aplicar Filtros ── */
+  function aplicarFiltros() {
+    ["A", "B", "C"].forEach(s => {
+      const col = $(`col-${s}`);
+
+      if (fSala !== "todas" && fSala !== s) {
+        col.classList.add("hidden-col");
+        return;
+      }
+      col.classList.remove("hidden-col");
+
+      const items = $(`list-${s}`).querySelectorAll(".student");
+      let visible = 0;
+
+      items.forEach(li => {
+        const ok = fTurno === "todos" || li.dataset.turno === fTurno;
+        li.style.display = ok ? "" : "none";
+        if (ok) visible++;
+      });
+
+      const empty = $(`empty-${s}`);
+      if (db[s].length === 0) {
+        empty.style.display = "";
+        empty.textContent   = "Nenhum aluno cadastrado";
+      } else if (visible === 0) {
+        empty.style.display = "";
+        empty.textContent   = `Nenhum aluno ${fTurno.toLowerCase()} nesta sala`;
+      } else {
+        empty.style.display = "none";
+      }
+    });
+  }
+
+  /* ── Função: Notificação Toast ── */
+  let toastTimeout;
+  function exibirNotificacao(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.remove("hide");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.add("hide"), 3000);
+  }
+
+  /* ── Funções: Erro ── */
+  function mostrarErro(msg) {
+    inputs.erro.textContent    = msg;
+    inputs.erro.style.display  = "block";
+  }
+
+  function limparErro() {
+    inputs.erro.style.display = "none";
+  }
+
+  /* ── Função: Escapar HTML ── */
+  function escapar(s) {
+    return s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  /* ── Inicia carregando os dados do banco ── */
+  inicializar();
+</script>
+
+</body>
+</html>
